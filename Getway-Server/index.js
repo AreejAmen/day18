@@ -1,0 +1,40 @@
+const express = require("express");
+const session = require("express-session");
+require("dotenv").config();
+const cors = require("cors");
+const authRouter = require("./router/authRouter");
+const postRouter = require("./router/postRouter");
+const groupRouter = require("./router/groupRouter");
+const reelsRouter = require("./router/reelRouter");
+
+const app = express();
+app.use(express.json());
+app.use(cors());
+
+app.use((req, res, next) => {
+	console.log("GATEWAY INCOMING REQUEST:", req.method, req.path, req.body);
+	next();
+});
+
+app.use(
+	session({
+		secret: process.env.SESSION_SECRET,
+		resave: false,
+		saveUninitialized: true,
+		cookie: {
+			secure: false,
+			maxAge: 1000 * 60,
+			httpOnly: true,
+		},
+	})
+);
+
+app.use("/auth", authRouter);
+app.use("/posts", postRouter);
+app.use("/groups", groupRouter);
+app.use("/reels", reelsRouter);
+
+app.listen(process.env.PORT, () => {
+	console.log(
+		`Gateway Server is running on port ${process.env.PORT}`);
+});
